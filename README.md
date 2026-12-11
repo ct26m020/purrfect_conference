@@ -230,15 +230,15 @@ Einzelantworten je ca. 80–150 Wörter, danach eine gemeinsame Schlussbemerkung
 
 **i. Was hat mich beim AI-Einsatz in diesem Schritt am meisten überrascht, und warum?**
 
-_offen_
+Mich hat überrascht, dass ChatGPT(Tsitsi) beim Durchsehen der Session-Karten auf ein Problem aufmerksam gemacht hat, das mir auf der Seite bisher kaum aufgefallen ist. Wenn ich eine Karte sehe, ist für mich klar, zu welcher Session der Button gehört. Im zugänglichen Namen stand vorher aber nur "Zu meinem Programm hinzufügen".. Dieser Name war bei vielen Buttons gleich. Mit dem Sessiontitel im aria-label kann man den Button eindeutig einer Session zuordnen. In den Chrome DevTools konnte ich sehen, dass der Browser den vollständigen Namen in beiden Zuständen erkennt. Dafür hat eine kleine Änderung an einer einzigen Komponente gereicht.  
 
 **ii. An welcher Stelle habe ich einen AI-Vorschlag bewusst abgelehnt oder stark verändert, und was war der Auslöser?**
 
-_offen_
+Der erste Vorschlag von Tsitsi war, die Tastaturbedienung der Session-Karten zu verbessern. Beim Durchsehen der Komponente zeigte sich, dass im Code bereits native Buttons verwendet werden. Diese lassen sich mit der Tastatur erreichen und auslösen. Deshalb habe ich die ursprüngliche Idee eingegrenzt und mich auf die zugänglichen Namen konzentriert. In SessionCard.vue habe ich den Sessiontitel zum jeweiligen Buttonnamen ergänzt. Dabei war mir wichtig, beide Zustände zu berücksichtigen. Nach dem Hinzufügen soll im Namen "Entfernen" stehen und der Titel derselben Session weiterhin enthalten sein. Genau diesen Wechsel habe ich anschließend im Browser geprüft.
 
 **iii. Wo würde ich AI künftig bewusst nicht einsetzen, und warum nicht?**
 
-_offen_
+Den abschließenden Tastaturtest würde ich auch künftig selbst machen. Ich möchte direkt im Browser sehen, ob ich den Button mit Tab erreiche, ob der Fokus sichtbar bleibt und ob ich die Session mit Enter hinzufügen und wieder entfernen kann. Bei diesem Projekt habe ich danach in den DevTools den zugänglichen Namen für beide Zustände geprüft und selbst Screenshots gemacht. Tsitsi konnte mir dabei helfen, die Anzeige in den Screenshots einzuordnen. Für meinen Nachweis war die eigene Beobachtung entscheidend. Auch wenn Lint und Typecheck erfolgreich sind, brauche ich den Test im Browser, um das Verhalten des Buttons mit der Tastatur zu prüfen.  
 
 ### Florian Schmidt (Person 2, Linter-Gate)
 
