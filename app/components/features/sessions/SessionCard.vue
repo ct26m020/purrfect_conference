@@ -10,10 +10,13 @@ const { getTrack, getRoom, getSessionSpeakers } = useConferenceData()
 const trackName = computed(() => getTrack(props.session.trackId)?.name ?? props.session.trackId)
 const roomName = computed(() => getRoom(props.session.roomId)?.name ?? props.session.roomId)
 const sessionSpeakers = computed(() => getSessionSpeakers(props.session))
+const programActionText = computed(() => props.selected
+  ? 'Aus meinem Programm entfernen'
+  : 'Zu meinem Programm hinzufügen')
 </script>
 
 <template>
-  <BaseCard class="session-card">
+    <BaseCard class="session-card">
     <h3><NuxtLink class="session-card__title-link" :to="`/sessions/${session.id}`">{{ session.title }}</NuxtLink></h3>
     <p class="session-card__meta">
       {{ session.day }} · {{ session.startTime }}–{{ session.endTime }} Uhr · {{ roomName }}
@@ -32,8 +35,12 @@ const sessionSpeakers = computed(() => getSessionSpeakers(props.session))
         <span class="session-card__tag">{{ session.format }}</span>
         <span class="session-card__tag">{{ session.level }}</span>
       </div>
-      <BaseButton class="session-card__button" @click="emit('toggle', session.id)">
-        {{ selected ? 'Aus meinem Programm entfernen' : 'Zu meinem Programm hinzufügen' }}
+      <BaseButton
+        class="session-card__button"
+        :aria-label="`${programActionText}: ${session.title}`"
+        @click="emit('toggle', session.id)"
+      >
+        {{ programActionText }}
       </BaseButton>
     </div>
 
