@@ -5,14 +5,22 @@ import conferenceData from './app/data/conference-data.json'
 // Jeder Build bekommt eigene Cache-Namen. Sonst würde gecachtes HTML nach einem neuen
 // Build auf JS-Dateien verweisen, die es nicht mehr gibt, und die Seite wäre ohne Funktion
 // Caches älterer Builds löscht app/plugins/offline-cache.client.ts
-const OFFLINE_CACHE_VERSION = Date.now().toString(36)
+// Basis 36 (Ziffern + Buchstaben) hält die Versionskennung kurz
+const CACHE_VERSION_RADIX = 36
+const OFFLINE_CACHE_VERSION = Date.now().toString(CACHE_VERSION_RADIX)
 const OFFLINE_CACHE_NAMES = ['sessions-api', 'session-pages', 'speaker-pages']
 const offlineCacheName = (name: string) => `${name}-${OFFLINE_CACHE_VERSION}`
+
+// Nur erfolgreiche Antworten cachen, siehe runtimeCaching
+const HTTP_OK = 200
+// 365 Tage, Ablaufzeit für gecachte Google Fonts
+const ONE_YEAR_IN_SECONDS = 31_536_000
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@vite-pwa/nuxt'],
+  // @nuxt/eslint erzeugt die Basis-Config für ESLint (Vue, TypeScript, Nuxt-Auto-Imports), Schritt 4 B
+  modules: ['@vite-pwa/nuxt', '@nuxt/eslint'],
 
   pwa: {
     injectRegister: 'auto',
@@ -67,10 +75,11 @@ export default defineNuxtConfig({
             cacheName: 'google-fonts',
             expiration: {
               maxEntries: 10,
-              maxAgeSeconds: 60 * 60 * 24 * 365,
+              maxAgeSeconds: ONE_YEAR_IN_SECONDS,
             },
             cacheableResponse: {
-              statuses: [0, 200],
+              // 0 = opake Antwort einer fremden Domain (Cross-Origin ohne CORS)
+              statuses: [0, HTTP_OK],
             },
           },
         },
@@ -91,7 +100,7 @@ export default defineNuxtConfig({
           options: {
             cacheName: offlineCacheName('sessions-api'),
             expiration: { maxEntries: 50 },
-            cacheableResponse: { statuses: [200] },
+            cacheableResponse: { statuses: [HTTP_OK] },
           },
         },
         {
@@ -104,7 +113,7 @@ export default defineNuxtConfig({
           options: {
             cacheName: offlineCacheName('session-pages'),
             expiration: { maxEntries: 60 },
-            cacheableResponse: { statuses: [200] },
+            cacheableResponse: { statuses: [HTTP_OK] },
           },
         },
         {
@@ -115,7 +124,7 @@ export default defineNuxtConfig({
           options: {
             cacheName: offlineCacheName('speaker-pages'),
             expiration: { maxEntries: 50 },
-            cacheableResponse: { statuses: [200] },
+            cacheableResponse: { statuses: [HTTP_OK] },
           },
         },
       ],

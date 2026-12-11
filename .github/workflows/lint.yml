@@ -1,0 +1,33 @@
+# Qualitäts-Gate in der CI (Schritt 4, Aufgabe B)
+# Ergänzt den lokalen Pre-Commit-Hook: Der lässt sich mit `git commit --no-verify` umgehen
+# oder fehlt, wenn jemand `npm install` nicht ausgeführt hat. Dieser Job prüft jeden Push und
+# jeden Pull Request erneut, über das ganze Repo statt nur über die gestagten Dateien.
+# Jeder Schritt mit Exit-Code ungleich 0 färbt den Check rot. Damit ein roter Check auch das
+# Mergen in main verhindert, muss "quality-gate" in GitHub unter Settings → Branches
+# (Branch-Protection-Regel für main) als "required status check" eingetragen sein.
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # postinstall (`nuxt prepare`) erzeugt .nuxt/eslint.config.mjs, auf dem eslint.config.js aufbaut
+      - run: npm ci
+
+      # ESLint über das ganze Repo, --max-warnings=0 steckt im Script
+      - run: npm run lint
+
+      # vue-tsc im strict-Modus: findet fehlende Typen (implizites any) und Typfehler, auch in .vue-Dateien
+      - run: npm run typecheck

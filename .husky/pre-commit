@@ -1,0 +1,3 @@
+# Qualitäts-Gate (Schritt 4, Aufgabe B): ESLint auf den gestagten Dateien und Typecheck.
+# Schlägt einer der Schritte fehl, bricht git den Commit ab. Konfiguration: lint-staged.config.js
+npx lint-staged
