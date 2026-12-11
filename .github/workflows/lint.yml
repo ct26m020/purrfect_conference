@@ -3,8 +3,8 @@
 # oder fehlt, wenn jemand `npm install` nicht ausgeführt hat. Dieser Job prüft jeden Push und
 # jeden Pull Request erneut, über das ganze Repo statt nur über die gestagten Dateien.
 # Jeder Schritt mit Exit-Code ungleich 0 färbt den Check rot. Damit ein roter Check auch das
-# Mergen in main verhindert, muss "quality-gate" in GitHub unter Settings → Branches
-# (Branch-Protection-Regel für main) als "required status check" eingetragen sein.
+# Mergen in main verhindert, muss "quality-gate" in GitHub unter Settings → Rules → Rulesets
+# (Ruleset für main) als "required status check" eingetragen sein.
 name: Lint
 
 on:
@@ -22,6 +22,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      # Das Team pflegt package-lock.json mit npm 11, Node 22 bringt aber npm 10 mit.
+      # npm 10 hält das Lockfile für nicht synchron (optionale Peer-Abhängigkeiten) und bricht
+      # `npm ci` ab, bevor der Linter überhaupt läuft. Deshalb dieselbe npm-Version wie lokal.
+      - run: npm install -g npm@11
 
       # postinstall (`nuxt prepare`) erzeugt .nuxt/eslint.config.mjs, auf dem eslint.config.js aufbaut
       - run: npm ci
