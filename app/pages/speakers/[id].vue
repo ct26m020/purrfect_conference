@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Avatar zeigt höchstens Vor- und Nachnamen-Initiale
+const MAX_INITIALS = 2
+
 const route = useRoute()
 const { getSpeaker, getTrack, sessions } = useConferenceData()
 const speaker = getSpeaker(String(route.params.id))
@@ -10,7 +13,7 @@ if (!speaker) {
 const initials = speaker.name
   .split(' ')
   .map(part => part.charAt(0))
-  .slice(0, 2)
+  .slice(0, MAX_INITIALS)
   .join('')
 
 // Bewusst ohne Uhrzeiten: Die Seite wird beim Build vorgerendert (SSG),

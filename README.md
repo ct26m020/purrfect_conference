@@ -26,6 +26,7 @@ and a foundation for a personal conference planner.
 - JSON-based conference data
 - Nitro server routes as a simulated backend
 - localStorage for saving the personal conference program
+- ESLint (`@nuxt/eslint`), `vue-tsc`, husky and lint-staged as a quality gate
 
 ## Requirements
 
@@ -80,6 +81,36 @@ npm run preview
 The app is then available at `http://localhost:3000`. Alternatively, the server can be started directly with `node .output/server/index.mjs`.
 
 > Do not use `npm run generate` for this project. It renders every page as a static file, so the session pages and the program page would lose their ISR behaviour and the API routes would not be available.
+
+## Quality Gate
+
+ESLint and a strict type check act as a quality gate for hand-written and AI-generated code alike. A lint error, a lint warning or a type error blocks the commit.
+
+| Command | Purpose |
+|---|---|
+| `npm run lint` | ESLint over the whole repository, fails on any warning (`--max-warnings=0`) |
+| `npm run lint:fix` | Applies ESLint's automatic fixes |
+| `npm run typecheck` | `nuxt typecheck` (`vue-tsc`, strict mode), also reports parameters without a type (implicit `any`) |
+
+The gate blocks in two places:
+
+1. **Pre-commit hook:** `npm install` sets up husky through the `prepare` script. On every `git commit`, `.husky/pre-commit` runs lint-staged (`lint-staged.config.js`): ESLint on the staged files plus the type check. If either fails, git aborts the commit.
+2. **CI:** `.github/workflows/lint.yml` runs `npm ci`, `npm run lint` and `npm run typecheck` on every push to `main` and on every pull request. It also catches commits made with `git commit --no-verify`.
+
+Rules added on top of the Nuxt defaults in `eslint.config.js`:
+
+| Rule | Catches |
+|---|---|
+| `@typescript-eslint/no-explicit-any` | `any`, which switches off type checking |
+| `@typescript-eslint/ban-ts-comment` | `@ts-ignore`; `@ts-expect-error` is allowed only with a description |
+| `@typescript-eslint/no-unused-vars` | Leftover variables, parameters, imports and caught errors |
+| `@typescript-eslint/no-magic-numbers` | Unnamed numbers; `-1`, `0`, `1` and object property values are allowed |
+| `@typescript-eslint/no-empty-function`, `no-empty` | Empty functions and blocks that silently swallow errors, unless a comment explains them |
+| `no-console`, `no-debugger` | Debug output (`console.warn` and `console.error` stay allowed) |
+| `no-warning-comments` | Placeholders such as `TODO` or `FIXME` |
+| `eqeqeq` | `==` and `!=` |
+
+Evidence (screenshot) of a deliberately faulty commit that the hook blocked is in `docs/schritt4/nachweise/pre-commit-block.md`. A ruleset on `main` makes `quality-gate` a required check, so a pull request with lint errors cannot be merged. The red check, the blocked merge and the green check after the fix are in `docs/schritt4/nachweise/ci-block.md`.
 
 ## Progressive Web App
 
@@ -171,7 +202,10 @@ The service worker answers session pages from its Cache First cache and never as
 - `tokens/tokens.css` – Shared design tokens
 - `docs/schritt1/` – Architecture and planning notes
 - `docs/schritt2/` – Rendering strategy ADR and AI logs
+- `docs/schritt3/` – PWA setup, offline strategy, verification and AI logs
+- `docs/schritt4/` – AI logs and quality gate evidence
 - `nuxt.config.ts` – Nuxt configuration
+- `eslint.config.js`, `lint-staged.config.js`, `.husky/`, `.github/workflows/lint.yml` – Quality gate
 
 ## Project Status
 
@@ -187,3 +221,39 @@ Current implemented features:
 - rendering strategy per route with a simulated schedule change for ISR
 
 The app remains intentionally lightweight and easy to extend for future enhancements such as more advanced planning interactions.
+
+## AI-Reflexion
+
+Einzelantworten je ca. 80–150 Wörter, danach eine gemeinsame Schlussbemerkung. Die AI-LOGs liegen in `docs/schritt4/`.
+
+### Horvath (Person 1, Erweiterung A)
+
+**i. Was hat mich beim AI-Einsatz in diesem Schritt am meisten überrascht, und warum?**
+
+_offen_
+
+**ii. An welcher Stelle habe ich einen AI-Vorschlag bewusst abgelehnt oder stark verändert, und was war der Auslöser?**
+
+_offen_
+
+**iii. Wo würde ich AI künftig bewusst nicht einsetzen, und warum nicht?**
+
+_offen_
+
+### Florian Schmidt (Person 2, Linter-Gate)
+
+**i. Was hat mich beim AI-Einsatz in diesem Schritt am meisten überrascht, und warum?**
+
+Positiv überrascht hat mich gleich zweierlei: Erstens hat die AI meinen eigenen Prompt direkt korrigiert und von sich aus vorgeschlagen, tsc --noEmit aus der Aufgabenstellung durch nuxt typecheck (vue-tsc) zu ersetzen, weil reines tsc unsere .vue-Dateien gar nicht prüft. Zweitens hat sie bestehende Linter-Funde nur anhand eines Screenshots der Terminal-Ausgabe und dem knappen Prompt „Funde beheben“ extrem treffsicher gelöst, Magic Numbers in schedule.ts oder speakers/[id].vue wurden sinnvoll benannt (MINUTES_PER_DAY, MAX_INITIALS) und leere .catch()-Blöcke passend kommentiert, ohne die Logik zu verändern. Auch das Test-Snippet (useSessionStats.ts) hat auf Anhieb alle Regeln ausgelöst.
+
+**ii. An welcher Stelle habe ich einen AI-Vorschlag bewusst abgelehnt oder stark verändert, und was war der Auslöser?**
+
+Stark angepasst und ergänzt habe ich den Entwurf für den Pre-Commit-Hook in lint-staged.config.js, die Absicherung über CI sowie den Umgang mit den Linter-Funden. Der Auslöser waren unsere Nuxt- und Repo-Spezifika: Da lint-staged automatisch alle gestagten Dateinamen an jeden Befehl anhängt, hätte das bei nuxt typecheck über das gesamte Projekt zu Fehlern geführt, deshalb läuft er dort als parameterlose Funktion (() => 'nuxt typecheck'). Zudem habe ich den GitHub-Actions-Workflow (lint.yml inkl. npm@11-Fix für das Lockfile) ergänzt, weil sich lokale Hooks mit --no-verify umgehen lassen. Beim Beheben der Funde habe ich außerdem bewusst abgelehnt, Regeln über eslint-disable zu umgehen, stattdessen wurde der Code angepasst, während sprechende Objekt-Werte wie maxEntries: 50 in nuxt.config.ts erlaubt blieben.
+
+**iii. Wo würde ich AI künftig bewusst nicht einsetzen, und warum nicht?**
+
+Künftig würde ich AI bewusst nicht für die eigentliche Durchführung und Dokumentation von Tests und Nachweisen einsetzen, so wie hier beim Testen des Pre-Commit-Hooks (pre-commit-block.png). Wenn die AI sowohl den fehlerhaften Testcode (useSessionStats.ts) schreibt als auch selbst den Git-Commit ausführt und das Ergebnis protokolliert, prüft sie sich praktisch nur selbst. Gerade bei einem Qualitäts-Gate will ich sicher sein, dass die Regeln auf meinem eigenen Setup wirklich greifen und nicht nur auf dem Papier funktionieren. Genauso verzichte ich bei Linter-Fehlern bewusst darauf, die AI Regeln mit eslint-disable oder @ts-ignore abschalten zu lassen, ob der Code angepasst werden muss oder eine Ausnahme sinnvoll ist, entscheide ich lieber selbst.
+
+### Gemeinsame Schlussbemerkung
+
+_offen (2–3 Sätze: wo wir übereinstimmen, wo nicht)_

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{
+defineProps<{
   searchTerm: string
   selectedTrack: string | null
   trackOptions: Array<{ id: string; name: string }>

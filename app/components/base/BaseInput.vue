@@ -7,7 +7,7 @@ const model = defineModel<string>({ default: '' })
 <template>
   <label class="base-input">
     <span class="base-input__label">{{ label }}</span>
-    <input v-model="model" type="text" :placeholder="placeholder" />
+    <input v-model="model" type="text" :placeholder="placeholder">
   </label>
 </template>
 
