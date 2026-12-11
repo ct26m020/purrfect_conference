@@ -32,8 +32,9 @@ export default defineNuxtPlugin(() => {
     }
 
     const registration = await navigator.serviceWorker.getRegistration()
-    // Offline scheitert die Abfrage, dann bleibt einfach der aktuelle Service Worker aktiv
-    await registration?.update().catch(() => {})
+    await registration?.update().catch(() => {
+      // Offline scheitert die Abfrage, dann bleibt einfach der aktuelle Service Worker aktiv
+    })
   })
 })
 

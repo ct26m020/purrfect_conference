@@ -15,10 +15,18 @@ export function findSession(id: string) {
   return sessions.find(session => session.id === id)
 }
 
+const MINUTES_PER_HOUR = 60
+const MINUTES_PER_DAY = 1440
+// Stunden und Minuten immer zweistellig, z. B. "09:05"
+const TIME_PART_LENGTH = 2
+
+const padTimePart = (value: number) => String(value).padStart(TIME_PART_LENGTH, '0')
+
 function shiftTime(time: string, minutes: number) {
   const [hours = 0, mins = 0] = time.split(':').map(Number)
-  const total = (((hours * 60 + mins + minutes) % 1440) + 1440) % 1440
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+  // Doppeltes Modulo: auch negative Verschiebungen über Mitternacht landen im Bereich 00:00–23:59
+  const total = (((hours * MINUTES_PER_HOUR + mins + minutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
+  return `${padTimePart(Math.floor(total / MINUTES_PER_HOUR))}:${padTimePart(total % MINUTES_PER_HOUR)}`
 }
 
 export function shiftSession(id: string, minutes: number) {
