@@ -256,4 +256,5 @@ Künftig würde ich AI bewusst nicht für die eigentliche Durchführung und Doku
 
 ### Gemeinsame Schlussbemerkung
 
-_offen (2–3 Sätze: wo wir übereinstimmen, wo nicht)_
+Wir sind uns einig, dass uns KI bei konkreten Codevorschlägen hilft und wir die Ergebnisse selbst prüfen wollen. 
+Bei Fanni war dafür der Tastaturtest im Browser entscheidend, und bei Florian der absichtlich fehlerhafte Commit, den das Linter-Gate blockiert hat. In beiden Fällen hat der eigene Test gezeigt, ob die Änderung in unserem Projekt wie erwartet funktioniert.
